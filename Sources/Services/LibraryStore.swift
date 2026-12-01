@@ -219,7 +219,7 @@ final class LibraryStore: NSObject, ObservableObject, AVAudioPlayerDelegate {
             guard let self = self, let player = self.audioPlayer else { return }
             self.currentTime = player.currentTime
         }
-        RunLoop.main.add(timer, for: .common)
+        RunLoop.main.add(timer, forMode: .common)
         progressTimer = timer
     }
 

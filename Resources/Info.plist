@@ -20,8 +20,17 @@
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
-    <key>CFBundleIconName</key>
-    <string>AppIcon</string>
+    <key>CFBundleIconFiles</key>
+    <array>
+        <string>Icon-20@2x.png</string>
+        <string>Icon-20@3x.png</string>
+        <string>Icon-29@2x.png</string>
+        <string>Icon-29@3x.png</string>
+        <string>Icon-40@2x.png</string>
+        <string>Icon-40@3x.png</string>
+        <string>Icon-60@2x.png</string>
+        <string>Icon-60@3x.png</string>
+    </array>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>LSSupportsOpeningDocumentsInPlace</key>

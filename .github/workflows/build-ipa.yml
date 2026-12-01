@@ -1,0 +1,63 @@
+name: Build TrollStore IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec VinylFlow/project.yml --project VinylFlow/VinylFlow.xcodeproj
+
+      - name: Build unsigned app
+        run: |
+          cd VinylFlow
+          xcodebuild \
+            -project VinylFlow.xcodeproj \
+            -scheme VinylFlow \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean archive \
+            -archivePath build/VinylFlow.xcarchive
+
+      - name: Ad-hoc sign and package IPA
+        run: |
+          cd VinylFlow
+          APP_PATH="$(find build/VinylFlow.xcarchive/Products/Applications -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          codesign --force --deep --sign - --timestamp=none "$APP_PATH"
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../VinylFlow.ipa Payload
+          cd ..
+          unzip -t VinylFlow.ipa
+          BINARY="$(find ipa/Payload -maxdepth 3 -type f -name VinylFlow -print -quit)"
+          lipo -info "$BINARY"
+          shasum -a 256 VinylFlow.ipa | tee VinylFlow.ipa.sha256
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: VinylFlow-TrollStore-IPA
+          path: |
+            VinylFlow/build/VinylFlow.ipa
+            VinylFlow/build/VinylFlow.ipa.sha256
+          if-no-files-found: error

@@ -2,7 +2,11 @@ name: Diagnose Runner
 on:
   workflow_dispatch:
 jobs:
-  diag:
-    runs-on: ubuntu-latest
+  mac13:
+    runs-on: macos-13
     steps:
-      - run: echo "LINUX_RUNNER_OK"
+      - run: echo "MACOS13_OK && xcodebuild -version"
+  mac14:
+    runs-on: macos-14
+    steps:
+      - run: echo "MACOS14_OK"

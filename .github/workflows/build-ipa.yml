@@ -39,6 +39,7 @@ jobs:
         run: |
           APP_PATH="$(find build/VinylFlow.xcarchive/Products/Applications -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$APP_PATH"
+          cp Resources/Icons/Icon-*.png "$APP_PATH/"
           codesign --force --deep --sign - --timestamp=none "$APP_PATH"
           rm -rf build/ipa
           mkdir -p build/ipa/Payload
